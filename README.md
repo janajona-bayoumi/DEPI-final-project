@@ -2,26 +2,9 @@
 
 # MediQueue
 
-### Smart Medical Appointment Booking & Real-Time Queue Tracking
+<h3>Smart Medical Appointment Booking &amp; Real-Time Queue Tracking</h3>
 
-*Book a doctor slot via an interactive calendar, receive your ticket number, follow your live queue position across tabs, and get alerted right before your turn.*
-
-<p>
-  <img src="https://img.shields.io/badge/%20-0b5d6b?style=for-the-badge&logo=react&logoColor=61DAFB" height="32" alt="React 19" title="React 19" />
-  <img src="https://img.shields.io/badge/%20-646CFF?style=for-the-badge&logo=vite&logoColor=white" height="32" alt="Vite 8" title="Vite 8" />
-  <img src="https://img.shields.io/badge/%20-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white" height="32" alt="React Router 7" title="React Router 7" />
-  <img src="https://img.shields.io/badge/%20-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" height="32" alt="Bootstrap 5" title="Bootstrap 5" />
-  <img src="https://img.shields.io/badge/%20-198754?style=for-the-badge&logo=googlecalendar&logoColor=white" height="32" alt="FullCalendar 6" title="FullCalendar 6" />
-</p>
-
-<p>
-  <a href="#features"><img src="https://img.shields.io/badge/Features-0b5d6b?style=flat-square" alt="Features" /></a>
-  <a href="#screenshots"><img src="https://img.shields.io/badge/Screenshots-0b5d6b?style=flat-square" alt="Screenshots" /></a>
-  <a href="#how-it-works"><img src="https://img.shields.io/badge/How_It_Works-0b5d6b?style=flat-square" alt="How It Works" /></a>
-  <a href="#getting-started"><img src="https://img.shields.io/badge/Getting_Started-0b5d6b?style=flat-square" alt="Getting Started" /></a>
-  <a href="#demo-walkthrough"><img src="https://img.shields.io/badge/Demo-0b5d6b?style=flat-square" alt="Demo" /></a>
-  <a href="#team"><img src="https://img.shields.io/badge/Team-0b5d6b?style=flat-square" alt="Team" /></a>
-</p>
+<p>Book a doctor slot via an interactive calendar, receive your ticket number, follow your live queue position across tabs, and get alerted right before your turn.</p>
 
 </div>
 
