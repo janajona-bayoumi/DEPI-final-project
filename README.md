@@ -17,8 +17,6 @@
 > [!NOTE]
 > MediQueue runs completely out-of-the-box using a clean service-layer mock backend (`src/services/`) backed by `localStorage` and cross-tab `storage` events—no external server setup required to run the full experience.
 
----
-
 ## How It Works
 
 ```mermaid
@@ -37,8 +35,6 @@ flowchart LR
     style F fill:#fdf2f8,stroke:#db2777,color:#831843,stroke-width:2px
 ```
 
----
-
 ## Features
 
 | Area | Highlights |
@@ -48,8 +44,6 @@ flowchart LR
 | **Clinic Staff Panel** | Dedicated `/staff` console per doctor and date with a **Call Next Patient** button that transitions appointments (`booked → in-progress → done`) and updates patient views live. |
 | **Smart Turn Notifications** | Opt-in browser push alerts + 5-second in-page toast banners triggered **once** when **2 patients remain ahead** and again when **it is your turn next** (with graceful fallback when denied/unsupported). |
 | **History, Cancel & Ratings** | Separates **Upcoming** and **Past** visits with color-coded status badges (`booked`, `in-progress`, `done`, `cancelled`), instant slot-freeing cancellation, and **1–5 star doctor ratings** that dynamically update doctor averages. |
-
----
 
 ## Screenshots
 
@@ -80,8 +74,6 @@ flowchart LR
   </tr>
 </table>
 
----
-
 ## Routes & Tech Stack
 
 | Route | Purpose | Key Components |
@@ -92,8 +84,6 @@ flowchart LR
 | `/staff` | Call the next patient and manage the active clinic queue | `StaffPanel` |
 
 **Core Dependencies:** React `19.3` • Vite `8.3` • React Router `7.18` • Bootstrap `5.3` • FullCalendar (`@fullcalendar/react`, `timegrid`, `daygrid`, `interaction`) • Browser Notification API.
-
----
 
 ## Project Structure
 
@@ -108,8 +98,6 @@ src/
 
 > [!TIP]
 > Components never touch `localStorage` directly—all reads, writes, and cross-tab subscriptions go through [`src/services`](src/services/README.md), making backend integration a one-line swap in [`src/services/index.js`](src/services/index.js).
-
----
 
 ## Getting Started
 
@@ -134,8 +122,6 @@ Open the local URL printed in your terminal (typically `http://localhost:5173`).
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint across the codebase |
 
----
-
 ## Demo Walkthrough
 
 1. **Book slots:** Open `/book`, filter by specialty (e.g., `Cardiology`), select a doctor, and book 3–4 consecutive future slots on the same day.
@@ -146,8 +132,6 @@ Open the local URL printed in your terminal (typically `http://localhost:5173`).
 
 > [!IMPORTANT]
 > Browser notifications require `localhost` or **HTTPS** and work while the tab remains open. To reset all demo data: open DevTools (`F12`) → **Application** → **Local Storage** → **Clear**, then refresh.
-
----
 
 ## Team
 
