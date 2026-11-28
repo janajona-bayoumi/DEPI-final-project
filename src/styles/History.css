@@ -1,0 +1,308 @@
+.history-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.history-empty {
+  text-align: center;
+  padding: 50px 20px;
+  color: #71858a;
+  background: #ffffff;
+  border: 1px solid #dcebed;
+  border-radius: 16px;
+}
+
+/* Grid */
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 22px;
+  margin-bottom: 40px;
+}
+
+/* Appointment Card */
+.appt-card {
+  background: #ffffff;
+  border: 1px solid #e0eeee;
+  border-left: 5px solid #13a8a5;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 5px 18px rgba(8, 127, 140, 0.07);
+  transition: 0.25s ease;
+}
+
+.appt-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(8, 127, 140, 0.13);
+}
+
+/* Status Borders */
+.appt-card-booked {
+  border-left-color: #13a8a5;
+}
+
+.appt-card-in-progress {
+  border-left-color: #4b9ed1;
+}
+
+.appt-card-done {
+  border-left-color: #d5a940;
+}
+
+.appt-card-cancelled {
+  border-left-color: #e58b79;
+}
+
+/* Header */
+.appt-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Ticket */
+.appt-ticket {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.appt-ticket-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  line-height: 1;
+  border-radius: 11px;
+  background: #13a8a5;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.appt-ticket-label {
+  color: #82969a;
+  font-size: 12px;
+  font-weight: 500;
+}
+.appt-card-booked .appt-ticket-number {
+  background: #d7f5ef;
+  color: #087f8c;
+}
+
+.appt-card-in-progress .appt-ticket-number {
+  background: #dceeff;
+  color: #3479ac;
+}
+
+.appt-card-done .appt-ticket-number {
+  background: #fff0ce;
+  color: #a47b25;
+}
+
+.appt-card-cancelled .appt-ticket-number {
+  background: #fce3dc;
+  color: #b96552;
+}
+/* Time */
+.appt-card-time {
+  color: #354f54;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 18px;
+  line-height: 1.7;
+}
+
+/* Status Badge */
+.appt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.appt-badge-booked {
+  background: #d7f5ef;
+  color: #087f8c;
+}
+
+.appt-badge-in-progress {
+  background: #dceeff;
+  color: #3479ac;
+}
+
+.appt-badge-done {
+  background: #fff3d6;
+  color: #99721e;
+}
+
+.appt-badge-cancelled {
+  background: #fce9e4;
+  color: #b96552;
+}
+
+/* Cancel Button */
+.appt-cancel-btn {
+  background: #f9eeee;
+  color: #b94a48;
+  border: 1px solid #ebcfcf;
+  border-radius: 9px;
+  padding: 9px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.appt-cancel-btn:hover {
+  background: #b94a48;
+  color: #ffffff;
+  border-color: #b94a48;
+}
+/* Rating */
+.rating-stars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rating-star {
+  color: #d6e1e1;
+  font-size: 20px;
+  cursor: pointer;
+  transition: 0.2s ease;
+  background: none;
+  border: none;
+  padding: 0;
+  line-height: 1;
+}
+
+.rating-star:hover {
+  color: #e5b747;
+  transform: scale(1.15);
+}
+
+/* Rating filled star */
+.rating-star-filled {
+  color: #e5b747;
+}
+
+/* ===== Notifications bar ===== */
+.history-notify {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #e0eeee;
+  border-left: 5px solid #13a8a5;
+  border-radius: 16px;
+  padding: 16px 22px;
+  margin-bottom: 30px;
+  box-shadow: 0 5px 18px rgba(8, 127, 140, 0.07);
+}
+
+.notify-count {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.notify-count-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #d7f5ef;
+  color: #087f8c;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.notify-count-label {
+  color: #354f54;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Status pill + enable button */
+.notify-pill {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notify-pill-on {
+  background: #d7f5ef;
+  color: #087f8c;
+}
+
+.notify-pill-off {
+  background: #fce9e4;
+  color: #b96552;
+}
+
+.notify-enable-btn {
+  background: #087f8c;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.notify-enable-btn:hover {
+  background: #066a75;
+}
+
+/* In-page toast */
+.history-toast {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  z-index: 1000;
+  max-width: 320px;
+  padding: 14px 18px;
+  background: #087f8c;
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(8, 127, 140, 0.3);
+  cursor: pointer;
+}
+/* Doctor */
+.appt-doctor {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+
+.appt-doctor-name {
+  color: #354f54;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.appt-doctor-specialty {
+  color: #82969a;
+  font-size: 13px;
+}
