@@ -7,10 +7,6 @@ import {
 } from "../services";
 import useQueueNotifications from "../hooks/useQueueNotifications";
 import AppointmentCard from "../components/AppointmentCard";
-import { bookSlot, callNext, resetDemoData } from "../services";
-window.bookSlot = bookSlot;
-window.callNext = callNext;
-window.resetDemoData = resetDemoData;
 
 export default function History() {
   const [appointments, setAppointments] = useState([]);
@@ -33,7 +29,6 @@ export default function History() {
     (a) => a.status === "done" || a.status === "cancelled",
   );
 
-  // الـ hook بيتابع أول موعد قادم تلقائياً
   const next = upcoming[upcoming.length - 1];
   const { permission, enable, toast, clearToast, waiting } =
     useQueueNotifications({
@@ -55,61 +50,77 @@ export default function History() {
   };
 
   return (
-    <div className="history-page">
-      {toast && (
-        <div className="history-toast" onClick={clearToast}>
-          {toast}
+    <main className="min-vh-100 bg-light py-5">
+      <div className="container">
+        <div className="mb-4">
+          <span className="text-primary fw-bold small">PATIENT RECORDS</span>
+          <h2 className="fw-bold mt-2 mb-1">Appointment History</h2>
+          <p className="text-secondary mb-0">
+            Track your upcoming visits, cancel bookings, and rate your doctors.
+          </p>
         </div>
-      )}
 
-      <div className="history-notify">
-        {next ? (
-          <div className="notify-count">
-            <div className="notify-count-number">
-              {waiting === null ? "-" : waiting}
-            </div>
-            <span className="notify-count-label">People ahead of you</span>
+        {toast && (
+          <div className="history-toast" onClick={clearToast}>
+            {toast}
           </div>
-        ) : (
-          <span className="notify-count-label">No active ticket</span>
         )}
 
-        <div className="notify-status">
-          {permission === "default" && (
-            <button className="notify-enable-btn" onClick={enable}>
-              Enable notifications
-            </button>
+        <div className="history-notify">
+          {next ? (
+            <div className="notify-count">
+              <div className="notify-count-number">
+                {waiting === null ? "-" : waiting}
+              </div>
+              <span className="notify-count-label">People ahead of you</span>
+            </div>
+          ) : (
+            <span className="notify-count-label">No active ticket</span>
           )}
-          {permission === "granted" && (
-            <span className="notify-pill notify-pill-on">Notifications on</span>
-          )}
-          {(permission === "denied" || permission === "unsupported") && (
-            <span className="notify-pill notify-pill-off">
-              Notifications unavailable
-            </span>
-          )}
+
+          <div className="notify-status">
+            {permission === "default" && (
+              <button className="notify-enable-btn" onClick={enable}>
+                Enable notifications
+              </button>
+            )}
+            {permission === "granted" && (
+              <span className="notify-pill notify-pill-on">
+                Notifications on
+              </span>
+            )}
+            {(permission === "denied" || permission === "unsupported") && (
+              <span className="notify-pill notify-pill-off">
+                Notifications unavailable
+              </span>
+            )}
+          </div>
+        </div>
+
+        <h3 className="history-title">Upcoming</h3>
+        {upcoming.length === 0 && (
+          <p className="history-empty">No upcoming appointments.</p>
+        )}
+        <div className="history-grid">
+          {upcoming.map((a) => (
+            <AppointmentCard
+              key={a.id}
+              appointment={a}
+              onCancel={handleCancel}
+            />
+          ))}
+        </div>
+
+        <h3 className="history-title">Past</h3>
+        {past.length === 0 && (
+          <p className="history-empty">No past appointments.</p>
+        )}
+        <div className="history-grid">
+          {past.map((a) => (
+            <AppointmentCard key={a.id} appointment={a} onRate={handleRate} />
+          ))}
         </div>
       </div>
-
-      <h3 className="history-title">Upcoming</h3>
-      {upcoming.length === 0 && (
-        <p className="history-empty">No upcoming appointments.</p>
-      )}
-      <div className="history-grid">
-        {upcoming.map((a) => (
-          <AppointmentCard key={a.id} appointment={a} onCancel={handleCancel} />
-        ))}
-      </div>
-
-      <h3 className="history-title">Past</h3>
-      {past.length === 0 && (
-        <p className="history-empty">No past appointments.</p>
-      )}
-      <div className="history-grid">
-        {past.map((a) => (
-          <AppointmentCard key={a.id} appointment={a} onRate={handleRate} />
-        ))}
-      </div>
-    </div>
+    </main>
   );
 }
