@@ -1,4 +1,4 @@
-import "../styles/history.css";
+import "../styles/History.css";
 import RatingStars from "./RatingStars";
 
 export default function AppointmentCard({
