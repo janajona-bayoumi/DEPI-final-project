@@ -9,25 +9,23 @@ export default function useQueueNotifications({
   const [permission, setPermission] = useState(
     "Notification" in window ? Notification.permission : "unsupported",
   );
-  // الرسالة اللي بتظهر في الصفحة
   const [toast, setToast] = useState(null);
   const [waiting, setWaiting] = useState(null);
-  // بيفتكر بعتنا الإشعار قبل كده ولا لا، عشان ما يتكررش
+  const [currentNumber, setCurrentNumber] = useState(0);
   const sent = useRef({ two: false, next: false });
 
   useEffect(() => {
     sent.current = { two: false, next: false };
     setWaiting(null);
+    setCurrentNumber(0); // جديد
   }, [doctorId, date, ticketNumber]);
 
-  // بتتنادى لما المستخدم يدوس الزر فقط
   const enable = async () => {
     if (!("Notification" in window)) return;
     const result = await Notification.requestPermission();
     setPermission(result);
   };
 
-  // بتظهر الرسالة في الصفحة دايماً، وبتبعت إشعار المتصفح كمان لو الإذن موجود
   const notify = useCallback(
     (message) => {
       setToast(message);
@@ -38,14 +36,13 @@ export default function useQueueNotifications({
     [permission],
   );
 
-  // بتسأل الخدمات "قدام التذكرة دي كام واحد؟" وتخزّن الرد
   const refresh = useCallback(async () => {
     if (!doctorId || !date || !ticketNumber) return;
     const queue = await getQueue(doctorId, date, ticketNumber);
     setWaiting(queue.waiting);
+    setCurrentNumber(queue.currentNumber); // جديد
   }, [doctorId, date, ticketNumber]);
 
-  // ريفريش كل 3 ثواني، وكمان عند تغيير في تبويب تاني
   useEffect(() => {
     refresh();
     const timer = setInterval(refresh, 3000);
@@ -56,19 +53,17 @@ export default function useQueueNotifications({
     };
   }, [refresh]);
 
-  // الإشعارات (مرة واحدة لكل حالة)
   useEffect(() => {
     if (waiting === 2 && !sent.current.two) {
       sent.current.two = true;
       notify("2 patients ahead of you");
     }
-    if (waiting === 0 && !sent.current.next) {
+    if (waiting === 0 && currentNumber > 0 && !sent.current.next) {
       sent.current.next = true;
       notify("It's your turn next, please get ready");
     }
-  }, [waiting, notify]);
+  }, [waiting, currentNumber, notify]);
 
-  // الرسالة تختفي لوحدها بعد 5 ثواني
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(null), 5000);

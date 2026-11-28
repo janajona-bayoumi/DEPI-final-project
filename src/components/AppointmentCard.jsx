@@ -1,7 +1,12 @@
 import "../styles/history.css";
 import RatingStars from "./RatingStars";
 
-export default function AppointmentCard({ appointment, onCancel, onRate }) {
+export default function AppointmentCard({
+  appointment,
+  doctor,
+  onCancel,
+  onRate,
+}) {
   return (
     <div className={"appt-card appt-card-" + appointment.status}>
       <div className="appt-card-header">
@@ -13,6 +18,13 @@ export default function AppointmentCard({ appointment, onCancel, onRate }) {
           {appointment.status}
         </span>
       </div>
+      
+      {doctor && (
+        <div className="appt-doctor">
+          <span className="appt-doctor-name">{doctor.name}</span>
+          <span className="appt-doctor-specialty">{doctor.specialty}</span>
+        </div>
+      )}
 
       <p className="appt-card-time">
         {appointment.date} at {appointment.time}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   getAppointments,
+  getDoctors,
   subscribe,
   cancelAppointment,
   rateAppointment,
@@ -10,6 +11,14 @@ import AppointmentCard from "../components/AppointmentCard";
 
 export default function History() {
   const [appointments, setAppointments] = useState([]);
+
+  const [doctors, setDoctors] = useState([]);
+
+  useEffect(() => {
+    getDoctors().then(setDoctors);
+  }, []);
+
+  const doctorOf = (id) => doctors.find((d) => d.id === id);
 
   useEffect(() => {
     const load = () => getAppointments().then(setAppointments);
@@ -29,7 +38,7 @@ export default function History() {
     (a) => a.status === "done" || a.status === "cancelled",
   );
 
-  const next = upcoming[upcoming.length - 1];
+  const next = upcoming[0];
   const { permission, enable, toast, clearToast, waiting } =
     useQueueNotifications({
       doctorId: next?.doctorId,
@@ -106,6 +115,7 @@ export default function History() {
             <AppointmentCard
               key={a.id}
               appointment={a}
+              doctor={doctorOf(a.doctorId)}
               onCancel={handleCancel}
             />
           ))}
@@ -117,7 +127,12 @@ export default function History() {
         )}
         <div className="history-grid">
           {past.map((a) => (
-            <AppointmentCard key={a.id} appointment={a} onRate={handleRate} />
+            <AppointmentCard
+              key={a.id}
+              appointment={a}
+              doctor={doctorOf(a.doctorId)}
+              onRate={handleRate}
+            />
           ))}
         </div>
       </div>
