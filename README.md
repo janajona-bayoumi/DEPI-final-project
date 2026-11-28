@@ -1,110 +1,179 @@
-# MediQueue
+<div align="center">
 
-A modern medical appointment booking and live queue tracking system, built with React and Vite.
+# 🏥 MediQueue
 
-Patients book a slot with a doctor through a calendar, receive a ticket number, follow their place in the queue in real time, and get notified when their turn is close. Clinic staff call the next patient with a single click.
+### Smart Medical Appointment Booking & Real-Time Queue Tracking
 
-## Core flow
+*Book a doctor slot via an interactive calendar, receive your ticket number, follow your live queue position across tabs, and get alerted right before your turn.*
 
+<p>
+  <img src="https://img.shields.io/badge/React-19.3-0b5d6b?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/Vite-8.3-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/React_Router-7.18-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white" alt="React Router" />
+  <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap 5" />
+  <img src="https://img.shields.io/badge/FullCalendar-6.1-198754?style=for-the-badge&logo=googlecalendar&logoColor=white" alt="FullCalendar" />
+  <img src="https://img.shields.io/badge/Status-Completed-10b981?style=for-the-badge" alt="Status Completed" />
+</p>
+
+<p>
+  <a href="#-features">Features</a> •
+  <a href="#-screenshots">Screenshots</a> •
+  <a href="#-how-it-works">How It Works</a> •
+  <a href="#-getting-started">Getting Started</a> •
+  <a href="#-demo-walkthrough">Demo</a> •
+  <a href="#-team">Team</a>
+</p>
+
+</div>
+
+---
+
+## ✨ Overview
+
+**MediQueue** eliminates clinic waiting-room uncertainty by connecting patients and clinic staff in one synchronized workflow. Patients browse specialists, pick open calendar slots, track live queue progress, and rate completed visits—while clinic staff advance the line with a single click.
+
+> [!NOTE]
+> MediQueue runs completely out-of-the-box using a clean service-layer mock backend (`src/services/`) backed by `localStorage` and cross-tab `storage` events—no external server setup required to run the full experience.
+
+---
+
+## 🔄 How It Works
+
+```mermaid
+flowchart LR
+    A["📅 Book Slot<br/>(/book)"] --> B["🎫 Ticket Issued<br/>(#1, #2, ...)"]
+    B --> C["⏱️ Live Queue<br/>(/queue)"]
+    C --> D["🩺 Staff Calls Next<br/>(/staff)"]
+    D --> E["🔔 Turn Alert<br/>(2 Ahead / Your Turn)"]
+    E --> F["⭐ History & Rating<br/>(/history)"]
+
+    style A fill:#e6f4f6,stroke:#0b5d6b,color:#0b5d6b,stroke-width:2px
+    style B fill:#ecfdf5,stroke:#10b981,color:#065f46,stroke-width:2px
+    style C fill:#eff6ff,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    style D fill:#0b5d6b,stroke:#084852,color:#ffffff,stroke-width:2px
+    style E fill:#fffbeb,stroke:#f59e0b,color:#92400e,stroke-width:2px
+    style F fill:#fdf2f8,stroke:#db2777,color:#831843,stroke-width:2px
 ```
-Book via calendar → Ticket number → Live queue → Staff calls next → Notification when your turn is near
+
+---
+
+## 🚀 Features
+
+| Area | Highlights |
+| :--- | :--- |
+| 🩺 **Doctor Discovery & Calendar** | Filter **7 specialists** by specialty, inspect ratings & slot durations (`15`, `20`, or `30 min`), and book open slots in a **FullCalendar TimeGrid** that respects working days/hours and blocks past or taken slots. |
+| ⏱️ **Real-Time Live Queue** | Displays **Current Number**, **Your Ticket**, **Patients Ahead**, and **Estimated Wait** (`waiting × slotDuration`), polling every **3 seconds** and syncing instantly across open browser tabs. |
+| 🧑‍⚕️ **Clinic Staff Panel** | Dedicated `/staff` console per doctor and date with a **Call Next Patient** button that transitions appointments (`booked → in-progress → done`) and updates patient views live. |
+| 🔔 **Smart Turn Notifications** | Opt-in browser push alerts + 5-second in-page toast banners triggered **once** when **2 patients remain ahead** and again when **it is your turn next** (with graceful fallback when denied/unsupported). |
+| 📋 **History, Cancel & Ratings** | Separates **Upcoming** and **Past** visits with color-coded status badges (`booked`, `in-progress`, `done`, `cancelled`), instant slot-freeing cancellation, and **1–5 star doctor ratings** that dynamically update doctor averages. |
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>📅 Interactive Slot Calendar (<code>/book</code>)</strong><br/><br/>
+      <img src="docs/screenshots/booking-calendar.png" alt="Interactive Slot Calendar" width="100%" />
+      <br/><sub>Green available slots vs. grey booked slots respecting working hours</sub>
+    </td>
+    <td align="center" width="50%">
+      <strong>⏱️ Live Queue Tracker (<code>/queue</code>)</strong><br/><br/>
+      <img src="docs/screenshots/live-queue.png" alt="Live Queue Tracker" width="100%" />
+      <br/><sub>Live serving ticket, patients ahead, wait time & proximity alerts</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>🩺 Staff Queue Management (<code>/staff</code>)</strong><br/><br/>
+      <img src="docs/screenshots/staff-panel.png" alt="Staff Queue Panel" width="100%" />
+      <br/><sub>One-click patient progression synced immediately across tabs</sub>
+    </td>
+    <td align="center" width="50%">
+      <strong>📋 History, Alerts & Ratings (<code>/history</code>)</strong><br/><br/>
+      <img src="docs/screenshots/history-ratings.png" alt="Appointment History and Ratings" width="100%" />
+      <br/><sub>Status-badged visits, notification indicator, cancel & 5-star ratings</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🗺️ Routes & Tech Stack
+
+| Route | Purpose | Key Components |
+| :--- | :--- | :--- |
+| `/book` | Browse doctors, filter by specialty, pick a calendar slot & confirm | `SpecialtyFilter`, `DoctorList`, `DoctorCard`, `SlotCalendar`, `BookingConfirmModal` |
+| `/queue` | Track current serving ticket, patients ahead & estimated wait | `QueueStatusCard` |
+| `/history` | View upcoming/past appointments, manage alerts, cancel & rate | `AppointmentCard`, `RatingStars`, `useQueueNotifications` |
+| `/staff` | Call the next patient and manage the active clinic queue | `StaffPanel` |
+
+**Core Dependencies:** React `19.3` • Vite `8.3` • React Router `7.18` • Bootstrap `5.3` • FullCalendar (`@fullcalendar/react`, `timegrid`, `daygrid`, `interaction`) • Browser Notification API.
+
+---
+
+## 🏗️ Project Structure
+
+```text
+src/
+├── components/   # Reusable UI (SlotCalendar, BookingConfirmModal, QueueStatusCard, StaffPanel, AppointmentCard, RatingStars, ...)
+├── hooks/        # useQueueNotifications (permission, proximity triggers, 5s toast fallback)
+├── pages/        # Route views: Book, Queue, History, Staff
+├── services/     # Single source of truth for data (mockApi, storage, models, mockData)
+└── styles/       # Brand theme tokens (#0b5d6b teal palette) & History card styles
 ```
 
-## Features
+> [!TIP]
+> Components never touch `localStorage` directly—all reads, writes, and cross-tab subscriptions go through [`src/services`](src/services/README.md), making backend integration a one-line swap in [`src/services/index.js`](src/services/index.js).
 
-- **Booking:** filter doctors by specialty, pick a doctor, choose a slot in a FullCalendar week view (working hours respected, past and already-booked slots blocked), confirm and receive a ticket.
-- **Live queue:** current number, your ticket, patients ahead, and estimated wait. Updates every 3 seconds and syncs across browser tabs.
-- **Staff panel:** a "Call Next Patient" button that updates every patient's queue instantly.
-- **Notifications:** browser notification plus an in-page message when 2 patients are ahead of you, and again when it is your turn.
-- **History and rating:** upcoming and past appointments with status badges, cancel upcoming appointments (the slot becomes free again), and rate a doctor from 1 to 5 stars.
+---
 
-## Pages
-
-| Route      | Purpose                                                  |
-| ---------- | -------------------------------------------------------- |
-| `/book`    | Browse doctors, pick a slot, confirm the booking         |
-| `/queue`   | Follow your place in the live queue                      |
-| `/history` | Appointment history, cancellation, rating, notifications |
-| `/staff`   | Staff panel to call the next patient                     |
-
-## Tech stack
-
-- React + Vite
-- React Router
-- Bootstrap
-- FullCalendar (`@fullcalendar/react`, `timegrid`, `daygrid`, `interaction`)
-- Browser Notification API
-- `localStorage` as a mock backend
-
-## Getting started
+## ⚡ Getting Started
 
 ```bash
+# 1. Clone the repository
 git clone https://github.com/janajona-bayoumi/DEPI-final-project.git
 cd DEPI-final-project
+
+# 2. Install dependencies
 npm install
+
+# 3. Start the development server
 npm run dev
 ```
 
-Then open the local URL printed in the terminal (usually `http://localhost:5173`).
+Open the local URL printed in your terminal (typically `http://localhost:5173`).
 
-## Project structure
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start Vite dev server with Hot Module Replacement |
+| `npm run build` | Build production bundle into `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint across the codebase |
 
-```
-src/
-  components/   Reusable UI (AppointmentCard, RatingStars, SlotCalendar, StaffPanel, ...)
-  pages/        The four routes (Book, Queue, History, Staff)
-  services/     Single source of truth for data (mock API on localStorage)
-  hooks/        useQueueNotifications
-  styles/       Global and page styles
-  utils/        Helpers (slot generation, ...)
-```
+---
 
-All data access goes through `src/services`. Components never read or write `localStorage` directly. See `src/services/README.md` for the full API (function signatures, models, and error codes).
+## 🧪 Demo Walkthrough
 
-## Notifications
+1. **Book slots:** Open `/book`, filter by specialty (e.g., `Cardiology`), select a doctor, and book 3–4 consecutive future slots on the same day.
+2. **Watch the queue:** After confirming, you are redirected to `/queue` with your ticket pre-filled.
+3. **Enable notifications:** Open `/history` in a **second tab** and click **Enable notifications**.
+4. **Call patients:** Open `/staff` in a third tab, pick the **same doctor and date**, and click **Call Next Patient** repeatedly—watch `/queue` and `/history` update live without refreshing, firing **"2 patients ahead of you"** and **"It's your turn next"** alerts.
+5. **Rate & cancel:** Rate completed (`done`) appointments `1–5` stars to update the doctor's rating on `/book`, or cancel an upcoming visit to watch its slot immediately reopen on the calendar.
 
-Notifications are handled by the `useQueueNotifications` hook (`src/hooks/useQueueNotifications.js`).
+> [!IMPORTANT]
+> Browser notifications require `localhost` or **HTTPS** and work while the tab remains open. To reset all demo data: open DevTools (`F12`) → **Application** → **Local Storage** → **Clear**, then refresh.
 
-- Permission is requested **only when the user clicks** "Enable notifications".
-- A message is sent when **2 patients are ahead** of you, and another when **it is your turn**. Each one is sent **once only**.
-- The "your turn" message is sent only after the queue has actually started (someone has been called).
-- The message is **always shown inside the page** and disappears after 5 seconds. The browser notification is sent in addition when permission is granted.
-- If permission is denied or the browser does not support notifications, the in-page message is the fallback, and the page shows "Notifications unavailable".
+---
 
-**Important limitations**
+## 👥 Team
 
-- Notifications work **while the tab is open** (this project does not use a server or push service).
-- Browser notifications require `localhost` or an **HTTPS** page.
-- The hook is currently used in the **History** page.
-
-## Demo data
-
-The app runs on mock data stored in the browser's `localStorage`, so it is private to each browser and is not shared between devices.
-
-- There are 7 sample doctors with different specialties, slot durations, and working days. No doctor works on Fridays or Saturdays.
-- Past times cannot be booked, so book a slot that has not passed yet.
-- Ticket numbers start at 1 for each doctor on each date.
-
-**To reset all data:** open DevTools (`F12`) → **Application** → **Local Storage** → select the site → **Clear**, then refresh the page.
-
-## Demo scenario
-
-1. Reset the data (see above).
-2. Open `/book`, filter by a specialty, pick a doctor, and choose a free slot in the calendar. Confirm the booking. You are redirected to `/queue` with your ticket number. Book a few slots with the same doctor on the same date so there is a queue.
-3. Open `/history` in a second tab. Click **Enable notifications** and allow them.
-4. Open `/staff`, select the **same doctor and date**, and click **Call Next Patient**.
-5. Watch `/queue` and `/history` update without a reload. When 2 patients are left, and again when it is your turn, a message appears in the page and a browser notification is sent.
-6. Call the next patient again until your appointment becomes **done**. It moves to **Past** in `/history`, where you can rate it from 1 to 5 stars.
-7. Cancel an upcoming appointment, then book the same slot again to show that the slot is freed.
-
-## Team
-
-| Member        | Role                           | Responsibility                                                                     |
-| ------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
-| Jana Bayoumi  | Lead and foundation            | Repository, routing, layout, global styles, integration, deployment                |
-| Mazen Osama   | Services and data              | Mock doctors, services API, localStorage layer                                     |
-| Mostafa       | Doctor browsing                | Specialty filter, doctor list, slot generation helper                              |
-| Ahmed Reda    | Calendar and booking           | FullCalendar slot picker, booking confirmation                                     |
-| Habiba Nashat | Queue and staff                | Live queue page, staff panel                                                       |
-| Tasneem Adel  | History, rating, notifications | History page, appointment cards, rating stars, notifications hook, testing, README |
-
+| Member | Role | Key Contributions |
+| :--- | :--- | :--- |
+| **Jana Bayoumi** | Lead & Foundation | Repository setup, routing, layout, global theme, integration & deployment |
+| **Mazen Osama** | Services & Data Layer | Mock doctors, async services API, `localStorage` persistence & cross-tab sync |
+| **Mostafa** | Doctor Browsing | Specialty filter, doctor cards/grid, loading & empty states |
+| **Ahmed Reda** | Calendar & Booking | FullCalendar slot picker, working hours & booking confirmation modal |
+| **Habiba Nashat** | Queue & Staff Operations | Live queue tracker page, wait-time calculations & staff control panel |
+| **Tasneem Adel** | History, Ratings & Notifications | History view, appointment cards, 5-star ratings, `useQueueNotifications` hook, QA & docs |
