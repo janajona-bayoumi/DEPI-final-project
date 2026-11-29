@@ -53,6 +53,18 @@ flowchart LR
 <table>
   <tr>
     <td align="center" width="50%">
+      <strong>Sign In (<code>/login</code>)</strong><br/><br/>
+      <img src="docs/screenshots/login.png" alt="Sign In Page" width="100%" />
+      <br/><sub>Email &amp; password authentication with Formik + Yup validation</sub>
+    </td>
+    <td align="center" width="50%">
+      <strong>Create Account (<code>/register</code>)</strong><br/><br/>
+      <img src="docs/screenshots/register.png" alt="Create Account Page" width="100%" />
+      <br/><sub>User registration with name, email, phone &amp; password confirmation</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
       <strong>Interactive Slot Calendar (<code>/book</code>)</strong><br/><br/>
       <img src="docs/screenshots/booking-calendar.png" alt="Interactive Slot Calendar" width="100%" />
       <br/><sub>Green available slots vs. grey booked slots respecting working hours</sub>
