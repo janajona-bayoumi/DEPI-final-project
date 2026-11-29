@@ -149,4 +149,4 @@ Open the local URL printed in your terminal (typically `http://localhost:5173`).
 | **Mostafa** | Doctor Browsing | Specialty filter, doctor cards/grid, loading & empty states |
 | **Ahmed Reda** | Calendar & Booking | FullCalendar slot picker, working hours & booking confirmation modal |
 | **Habiba Nashat** | Queue & Staff Operations | Live queue tracker page, wait-time calculations & staff control panel |
-| **Tasneem Adel** | History, Ratings & Notifications | History view, appointment cards, 5-star ratings, `useQueueNotifications` hook, QA & docs |
+| **Tasneem Adel** | Auth, History, Ratings & Notifications | Sign In / Register (Formik + Yup), `UserContext`, `ProtectedRoute` & `UserMenu`, history view, appointment cards, 5-star ratings, `useQueueNotifications` hook, QA & docs |
