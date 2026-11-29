@@ -12,21 +12,23 @@
 
 ## Overview
 
-**MediQueue** eliminates clinic waiting-room uncertainty by connecting patients and clinic staff in one synchronized workflow. Patients browse specialists, pick open calendar slots, track live queue progress, and rate completed visits—while clinic staff advance the line with a single click.
+**MediQueue** eliminates clinic waiting-room uncertainty by connecting patients and clinic staff in one synchronized workflow. Authenticated users browse specialists, pick open calendar slots, track live queue progress, and rate completed visits—while clinic staff advance the line with a single click.
 
 > [!NOTE]
-> MediQueue runs completely out-of-the-box using a clean service-layer mock backend (`src/services/`) backed by `localStorage` and cross-tab `storage` events—no external server setup required to run the full experience.
+> MediQueue runs completely out-of-the-box using a clean service-layer mock backend (`src/services/`) backed by `localStorage` (`auth.js` for users/sessions and `mockApi.js` for appointments/queues) with cross-tab `storage` sync—no external server setup required.
 
 ## How It Works
 
 ```mermaid
 flowchart LR
-    A["Book Slot<br/>(/book)"] --> B["Ticket Issued<br/>(#1, #2, ...)"]
+    L["Sign In / Register<br/>(/login, /register)"] --> A["Book Slot<br/>(/book)"]
+    A --> B["Ticket Issued<br/>(#1, #2, ...)"]
     B --> C["Live Queue<br/>(/queue)"]
     C --> D["Staff Calls Next<br/>(/staff)"]
     D --> E["Turn Alert<br/>(2 Ahead / Your Turn)"]
     E --> F["History & Rating<br/>(/history)"]
 
+    style L fill:#f8fafc,stroke:#475569,color:#1e293b,stroke-width:2px
     style A fill:#e6f4f6,stroke:#0b5d6b,color:#0b5d6b,stroke-width:2px
     style B fill:#ecfdf5,stroke:#10b981,color:#065f46,stroke-width:2px
     style C fill:#eff6ff,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
@@ -39,6 +41,7 @@ flowchart LR
 
 | Area | Highlights |
 | :--- | :--- |
+| **Authentication & Protected Routes** | Full **Sign In** (`/login`) and **Register** (`/register`) flows validated with **Formik + Yup**, persistent sessions via `UserContextProvider`, navbar `UserMenu` with sign-out, and `ProtectedRoute` guarding all app routes. |
 | **Doctor Discovery & Calendar** | Filter **7 specialists** by specialty, inspect ratings & slot durations (`15`, `20`, or `30 min`), and book open slots in a **FullCalendar TimeGrid** that respects working days/hours and blocks past or taken slots. |
 | **Real-Time Live Queue** | Displays **Current Number**, **Your Ticket**, **Patients Ahead**, and **Estimated Wait** (`waiting × slotDuration`), polling every **3 seconds** and syncing instantly across open browser tabs. |
 | **Clinic Staff Panel** | Dedicated `/staff` console per doctor and date with a **Call Next Patient** button that transitions appointments (`booked → in-progress → done`) and updates patient views live. |
@@ -76,23 +79,26 @@ flowchart LR
 
 ## Routes & Tech Stack
 
-| Route | Purpose | Key Components |
-| :--- | :--- | :--- |
-| `/book` | Browse doctors, filter by specialty, pick a calendar slot & confirm | `SpecialtyFilter`, `DoctorList`, `DoctorCard`, `SlotCalendar`, `BookingConfirmModal` |
-| `/queue` | Track current serving ticket, patients ahead & estimated wait | `QueueStatusCard` |
-| `/history` | View upcoming/past appointments, manage alerts, cancel & rate | `AppointmentCard`, `RatingStars`, `useQueueNotifications` |
-| `/staff` | Call the next patient and manage the active clinic queue | `StaffPanel` |
+| Route | Access | Purpose | Key Components |
+| :--- | :--- | :--- | :--- |
+| `/login` | Public | Sign in with email and password validation | `Login`, `FormField` |
+| `/register` | Public | Create a new user account (name, email, phone, password) | `Register`, `FormField` |
+| `/book` | Protected | Browse doctors, filter by specialty, pick a calendar slot & confirm | `SpecialtyFilter`, `DoctorList`, `DoctorCard`, `SlotCalendar`, `BookingConfirmModal` |
+| `/queue` | Protected | Track current serving ticket, patients ahead & estimated wait | `QueueStatusCard` |
+| `/history` | Protected | View upcoming/past appointments, manage alerts, cancel & rate | `AppointmentCard`, `RatingStars`, `useQueueNotifications` |
+| `/staff` | Protected | Call the next patient and manage the active clinic queue | `StaffPanel` |
 
-**Core Dependencies:** React `19.3` • Vite `8.3` • React Router `7.18` • Bootstrap `5.3` • FullCalendar (`@fullcalendar/react`, `timegrid`, `daygrid`, `interaction`) • Browser Notification API.
+**Core Dependencies:** React `19.3` • Vite `8.3` • React Router `7.18` • Bootstrap `5.3` • FullCalendar `6.1` (`@fullcalendar/react`, `timegrid`, `daygrid`, `interaction`) • Formik `2.4` • Yup `1.7` • Browser Notification API.
 
 ## Project Structure
 
 ```text
 src/
-├── components/   # Reusable UI (SlotCalendar, BookingConfirmModal, QueueStatusCard, StaffPanel, AppointmentCard, RatingStars, ...)
+├── components/   # Reusable UI (ProtectedRoute, UserMenu, FormField, SlotCalendar, BookingConfirmModal, QueueStatusCard, StaffPanel, AppointmentCard, RatingStars, ...)
+├── context/      # userContext & UserContextProvider (session state and auth actions)
 ├── hooks/        # useQueueNotifications (permission, proximity triggers, 5s toast fallback)
-├── pages/        # Route views: Book, Queue, History, Staff
-├── services/     # Single source of truth for data (mockApi, storage, models, mockData)
+├── pages/        # Route views: Login, Register, Book, Queue, History, Staff
+├── services/     # Single source of truth (auth.js, mockApi.js, storage.js, models.js, mockData.js)
 └── styles/       # Brand theme tokens (#0b5d6b teal palette) & History card styles
 ```
 
@@ -124,11 +130,12 @@ Open the local URL printed in your terminal (typically `http://localhost:5173`).
 
 ## Demo Walkthrough
 
-1. **Book slots:** Open `/book`, filter by specialty (e.g., `Cardiology`), select a doctor, and book 3–4 consecutive future slots on the same day.
-2. **Watch the queue:** After confirming, you are redirected to `/queue` with your ticket pre-filled.
-3. **Enable notifications:** Open `/history` in a **second tab** and click **Enable notifications**.
-4. **Call patients:** Open `/staff` in a third tab, pick the **same doctor and date**, and click **Call Next Patient** repeatedly—watch `/queue` and `/history` update live without refreshing, firing **"2 patients ahead of you"** and **"It's your turn next"** alerts.
-5. **Rate & cancel:** Rate completed (`done`) appointments `1–5` stars to update the doctor's rating on `/book`, or cancel an upcoming visit to watch its slot immediately reopen on the calendar.
+1. **Create an account & sign in:** Open `/register` to create an account (validated with Formik + Yup), then sign in at `/login` to unlock the protected routes.
+2. **Book slots:** Open `/book`, filter by specialty (e.g., `Cardiology`), select a doctor, and book 3–4 consecutive future slots on the same day.
+3. **Watch the queue:** After confirming, you are redirected to `/queue` with your ticket pre-filled.
+4. **Enable notifications:** Open `/history` in a **second tab** and click **Enable notifications**.
+5. **Call patients:** Open `/staff` in a third tab, pick the **same doctor and date**, and click **Call Next Patient** repeatedly—watch `/queue` and `/history` update live without refreshing, firing **"2 patients ahead of you"** and **"It's your turn next"** alerts.
+6. **Rate & cancel:** Rate completed (`done`) appointments `1–5` stars to update the doctor's rating on `/book`, or cancel an upcoming visit to watch its slot immediately reopen on the calendar.
 
 > [!IMPORTANT]
 > Browser notifications require `localhost` or **HTTPS** and work while the tab remains open. To reset all demo data: open DevTools (`F12`) → **Application** → **Local Storage** → **Clear**, then refresh.
