@@ -132,3 +132,22 @@
     gap: 0.5rem;
   }
 }
+@media (max-width: 576px) {
+  .slot-calendar .fc-event-title-container {
+    display: none;
+  }
+
+  .slot-calendar .fc-event-main-frame {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .slot-calendar .fc-event-time {
+    margin: 0;
+    font-size: 0.72rem;
+  }
+
+  .slot-calendar .fc-col-header-cell-cushion {
+    font-size: 0.72rem;
+  }
+}
