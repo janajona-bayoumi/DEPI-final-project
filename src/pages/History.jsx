@@ -39,7 +39,7 @@ export default function History() {
   );
 
   const next = upcoming[0];
-  const { permission, enable, toast, clearToast, waiting } =
+  const { permission, enable, toast, clearToast, waiting, currentNumber } =
     useQueueNotifications({
       doctorId: next?.doctorId,
       date: next?.date,
@@ -77,11 +77,27 @@ export default function History() {
 
         <div className="history-notify">
           {next ? (
-            <div className="notify-count">
-              <div className="notify-count-number">
-                {waiting === null ? "-" : waiting}
+            <div className="notify-info">
+              <div className="notify-count">
+                <div className="notify-count-number">
+                  {currentNumber > 0 ? `#${currentNumber}` : "-"}
+                </div>
+                <span className="notify-count-label">
+                  {currentNumber > 0 ? "Now serving" : "Queue not started"}
+                </span>
               </div>
-              <span className="notify-count-label">People ahead of you</span>
+
+              <div className="notify-count">
+                <div className="notify-count-number">#{next.ticketNumber}</div>
+                <span className="notify-count-label">Your ticket</span>
+              </div>
+
+              <div className="notify-count">
+                <div className="notify-count-number">
+                  {waiting === null ? "-" : waiting}
+                </div>
+                <span className="notify-count-label">People ahead of you</span>
+              </div>
             </div>
           ) : (
             <span className="notify-count-label">No active ticket</span>

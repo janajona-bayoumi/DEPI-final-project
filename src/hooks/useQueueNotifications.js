@@ -76,5 +76,6 @@ export default function useQueueNotifications({
     toast,
     clearToast: () => setToast(null),
     waiting,
+    currentNumber,
   };
 }
