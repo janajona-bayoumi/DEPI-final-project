@@ -224,7 +224,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
+  min-width: 46px;
+  padding: 0 12px;
   height: 46px;
   border-radius: 12px;
   background: #d7f5ef;
@@ -305,4 +306,10 @@
 .appt-doctor-specialty {
   color: #82969a;
   font-size: 13px;
+}
+.notify-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 32px;
 }
