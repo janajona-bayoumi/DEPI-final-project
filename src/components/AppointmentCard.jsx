@@ -18,7 +18,7 @@ export default function AppointmentCard({
           {appointment.status}
         </span>
       </div>
-      
+
       {doctor && (
         <div className="appt-doctor">
           <span className="appt-doctor-name">{doctor.name}</span>
@@ -30,7 +30,7 @@ export default function AppointmentCard({
         {appointment.date} at {appointment.time}
       </p>
 
-      {appointment.status === "booked" && (
+      {appointment.status === "booked" && onCancel && (
         <button
           className="appt-cancel-btn"
           onClick={() => onCancel(appointment.id)}
@@ -39,7 +39,7 @@ export default function AppointmentCard({
         </button>
       )}
 
-      {appointment.status === "done" && (
+      {appointment.status === "done" && onRate && (
         <RatingStars
           value={appointment.rating}
           onRate={(r) => onRate(appointment.id, r)}

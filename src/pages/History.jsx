@@ -9,16 +9,18 @@ import {
 import useQueueNotifications from "../hooks/useQueueNotifications";
 import AppointmentCard from "../components/AppointmentCard";
 
+function getTodayDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 export default function History() {
   const [appointments, setAppointments] = useState([]);
-
   const [doctors, setDoctors] = useState([]);
-
-  useEffect(() => {
-    getDoctors().then(setDoctors);
-  }, []);
-
-  const doctorOf = (id) => doctors.find((d) => d.id === id);
+  const [doctorFilter, setDoctorFilter] = useState("all");
 
   useEffect(() => {
     const load = () => getAppointments().then(setAppointments);
@@ -31,20 +33,37 @@ export default function History() {
     };
   }, []);
 
-  const upcoming = appointments.filter(
-    (a) => a.status === "booked" || a.status === "in-progress",
-  );
-  const past = appointments.filter(
-    (a) => a.status === "done" || a.status === "cancelled",
-  );
+  useEffect(() => {
+    getDoctors().then(setDoctors);
+  }, []);
 
-  const next = upcoming[0];
-  const { permission, enable, toast, clearToast, waiting, currentNumber } =
+  const doctorOf = (id) => doctors.find((d) => d.id === id);
+  const today = getTodayDate();
+
+  // الموعد النشط: لسه ما خلصش، وتاريخه النهاردة أو بعده
+  const isActive = (a) =>
+    (a.status === "booked" || a.status === "in-progress") && a.date >= today;
+
+  // الإشعارات بتتابع أقرب موعد نشط، ومش بتتأثر بالفلتر
+  const next = appointments.find(isActive);
+  const nextDoctor = next ? doctorOf(next.doctorId) : undefined;
+
+  const { permission, enable, toast, clearToast, waiting } =
     useQueueNotifications({
       doctorId: next?.doctorId,
       date: next?.date,
       ticketNumber: next?.ticketNumber,
+      status: next?.status,
+      doctorName: nextDoctor?.name,
     });
+
+  // القوايم المعروضة حسب فلتر الدكتور
+  const visible =
+    doctorFilter === "all"
+      ? appointments
+      : appointments.filter((a) => a.doctorId === doctorFilter);
+  const upcoming = visible.filter(isActive);
+  const past = visible.filter((a) => !isActive(a));
 
   const handleCancel = async (id) => {
     const result = await cancelAppointment(id);
@@ -70,56 +89,80 @@ export default function History() {
         </div>
 
         {toast && (
-          <div className="history-toast" onClick={clearToast}>
-            {toast}
+          <div
+            className={`history-toast history-toast-${toast.type}`}
+            role="status"
+            aria-live="polite"
+          >
+            <div className="history-toast-icon">
+              {toast.type === "turn" ? "✓" : toast.type === "next" ? "→" : "⌛"}
+            </div>
+
+            <div className="history-toast-content">
+              <h6>{toast.title}</h6>
+              <p>{toast.message}</p>
+            </div>
+
+            <button
+              type="button"
+              className="history-toast-close"
+              onClick={clearToast}
+              aria-label="Close notification"
+            >
+              ×
+            </button>
           </div>
         )}
 
-        <div className="history-notify">
+        <div className="history-queue-card">
           {next ? (
-            <div className="notify-info">
-              <div className="notify-count">
-                <div className="notify-count-number">
-                  {currentNumber > 0 ? `#${currentNumber}` : "-"}
+            <>
+              <div className="history-queue-main">
+                <div className="history-queue-doctor">
+                  {nextDoctor?.name || "Your appointment"}
                 </div>
-                <span className="notify-count-label">
-                  {currentNumber > 0 ? "Now serving" : "Queue not started"}
+                <span className="history-queue-ticket">
+                  Ticket #{next.ticketNumber}
                 </span>
               </div>
 
-              <div className="notify-count">
-                <div className="notify-count-number">#{next.ticketNumber}</div>
-                <span className="notify-count-label">Your ticket</span>
-              </div>
-
-              <div className="notify-count">
-                <div className="notify-count-number">
-                  {waiting === null ? "-" : waiting}
-                </div>
-                <span className="notify-count-label">People ahead of you</span>
-              </div>
-            </div>
+              {waiting !== null && (
+                <span className="history-queue-wait">
+                  {waiting} {waiting === 1 ? "patient" : "patients"} ahead
+                </span>
+              )}
+            </>
           ) : (
-            <span className="notify-count-label">No active ticket</span>
+            <span className="history-queue-empty">No active appointment</span>
           )}
 
-          <div className="notify-status">
-            {permission === "default" && (
-              <button className="notify-enable-btn" onClick={enable}>
-                Enable notifications
-              </button>
-            )}
-            {permission === "granted" && (
-              <span className="notify-pill notify-pill-on">
-                Notifications on
-              </span>
-            )}
-            {(permission === "denied" || permission === "unsupported") && (
-              <span className="notify-pill notify-pill-off">
-                Notifications unavailable
-              </span>
-            )}
-          </div>
+          {permission === "default" && (
+            <button className="notify-enable-btn" onClick={enable}>
+              Enable notifications
+            </button>
+          )}
+        </div>
+
+        <div className="history-filter">
+          <label
+            htmlFor="doctorFilter"
+            className="form-label small fw-semibold"
+          >
+            Doctor
+          </label>
+          <select
+            id="doctorFilter"
+            className="form-select"
+            value={doctorFilter}
+            onChange={(e) => setDoctorFilter(e.target.value)}
+          >
+            <option value="all">All doctors</option>
+            {doctors.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name} ({d.specialty})
+              </option>
+            ))}
+          </select>
         </div>
 
         <h3 className="history-title">Upcoming</h3>
