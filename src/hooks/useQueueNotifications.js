@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { getQueue, subscribe } from "../services";
 
 export default function useQueueNotifications({
+  appointmentId,
   doctorId,
   date,
   ticketNumber,
@@ -22,9 +23,10 @@ export default function useQueueNotifications({
 
   const sent = useRef({ key: null, two: false, next: false, now: false });
 
+  // رقم الموعد (id) جزء من المفتاح: بعد resetDemoData الموعد الجديد ياخد id جديد
   const key =
-    doctorId && date && ticketNumber
-      ? `${doctorId}|${date}|${ticketNumber}`
+    appointmentId && doctorId && date && ticketNumber
+      ? `${appointmentId}|${doctorId}|${date}|${ticketNumber}`
       : null;
 
   const ready = key !== null && info.key === key;
@@ -85,21 +87,36 @@ export default function useQueueNotifications({
   useEffect(() => {
     if (!ready) return;
 
-    if (sent.current.key !== key) {
-      const saved = sessionStorage.getItem(`mediqueue-notifications-${key}`);
+    const storageKey = `mediqueue-notifications-${key}`;
 
+    // تذكرة جديدة: نقرا اللي اتبعت لها قبل كده (لو فيه)
+    if (sent.current.key !== key) {
+      let saved = null;
+      try {
+        saved = JSON.parse(sessionStorage.getItem(storageKey));
+      } catch {
+        saved = null;
+      }
       sent.current = saved
-        ? { key, ...JSON.parse(saved) }
+        ? { two: false, next: false, now: false, ...saved, key }
         : { key, two: false, next: false, now: false };
     }
+
+    // نحفظ اللي اتبعت، عشان ما يتكررش حتى بعد الـ refresh
+    const persist = () => {
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          two: sent.current.two,
+          next: sent.current.next,
+          now: sent.current.now,
+        }),
+      );
+    };
+
     const doctor = doctorName ? doctorName : "Your doctor";
     const ticket = `Ticket #${ticketNumber}`;
-    console.log({
-      status,
-      ticketNumber,
-      currentNumber,
-      waiting,
-    });
+
     const isNow =
       status === "in-progress" ||
       (status === "booked" &&
@@ -109,14 +126,7 @@ export default function useQueueNotifications({
     if (isNow) {
       if (!sent.current.now) {
         sent.current.now = true;
-        sessionStorage.setItem(
-          `mediqueue-notifications-${key}`,
-          JSON.stringify({
-            two: sent.current.two,
-            next: sent.current.next,
-            now: sent.current.now,
-          }),
-        );
+        persist();
         notify(
           "It's your turn!",
           `${doctor} · ${ticket}. Please proceed to the doctor's room.`,
@@ -130,7 +140,7 @@ export default function useQueueNotifications({
 
     if (waiting === 2 && !sent.current.two) {
       sent.current.two = true;
-
+      persist();
       notify(
         "Your turn is approaching",
         `${doctor} · ${ticket}. 2 patients ahead of you.`,
@@ -140,14 +150,7 @@ export default function useQueueNotifications({
 
     if (waiting === 0 && currentNumber > 0 && !sent.current.next) {
       sent.current.next = true;
-      sessionStorage.setItem(
-        `mediqueue-notifications-${key}`,
-        JSON.stringify({
-          two: sent.current.two,
-          next: sent.current.next,
-          now: sent.current.now,
-        }),
-      );
+      persist();
       notify(
         "You're next!",
         `${doctor} · ${ticket}. Please get ready.`,

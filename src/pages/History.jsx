@@ -50,6 +50,7 @@ export default function History() {
 
   const { permission, enable, toast, clearToast, waiting } =
     useQueueNotifications({
+      appointmentId: next?.id,
       doctorId: next?.doctorId,
       date: next?.date,
       ticketNumber: next?.ticketNumber,
