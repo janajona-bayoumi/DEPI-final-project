@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { getDoctors, getQueue, callNext, subscribe } from "../services";
+import { getDoctors, getQueue, callNext, finishCurrent, subscribe } from "../services";
 import StaffPanel from "../components/StaffPanel";
 
 function getTodayDate() {
@@ -17,6 +17,8 @@ export default function Staff() {
   const [queue, setQueue] = useState(null);
   const [calling, setCalling] = useState(false);
   const [error, setError] = useState("");
+  const [finishing, setFinishing] = useState(false);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -75,6 +77,26 @@ export default function Staff() {
       setCalling(false);
     }
   }
+  async function handleFinishVisit() {
+  if (!selectedDoctorId || !selectedDate || finishing) return;
+  setFinishing(true);
+  setError("");
+  setNotice("");
+  try {
+    const res = await finishCurrent(selectedDoctorId, selectedDate);
+    if (res.ok) {
+      setNotice("Visit marked as done.");
+      await loadQueue();
+    } else {
+      setNotice("No visit in progress.");
+    }
+  } catch (err) {
+    console.error("Failed to finish visit:", err);
+    setError("Error finishing the visit.");
+  } finally {
+    setFinishing(false);
+  }
+}
 
   const selectedDoctor =
     doctors.find((d) => d.id === selectedDoctorId) || null;
@@ -126,6 +148,9 @@ export default function Staff() {
           onCallNext={handleCallNext}
           calling={calling}
           error={error}
+          onFinish={handleFinishVisit}
+          finishing={finishing}
+          notice={notice}
         />
       </div>
     </main>
