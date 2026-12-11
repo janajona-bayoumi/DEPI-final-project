@@ -256,6 +256,31 @@ export function callNext(doctorId, date) {
   return delay({ ...queue, waiting: countWaiting(appointments, queue) });
 }
 
+/**
+ * Finish the visit in progress (in-progress -> done) without calling the next patient.
+ * Use it for the last patient of the day, who would otherwise stay "in progress" forever.
+ * @param {string} doctorId
+ * @param {string} date 'YYYY-MM-DD'
+ * @returns {Promise<{ok:true} | {ok:false, error:'INVALID'}>} INVALID = nobody is in progress
+ */
+export function finishCurrent(doctorId, date) {
+  const queue =
+    loadQueues()[queueKey(doctorId, date)] ?? emptyQueue(doctorId, date);
+  const appointments = loadAppointments();
+  const current = appointments.find(
+    (a) =>
+      a.doctorId === doctorId &&
+      a.date === date &&
+      a.ticketNumber === queue.currentNumber &&
+      a.status === APPOINTMENT_STATUS.IN_PROGRESS,
+  );
+  if (!current) return fail(BOOKING_ERRORS.INVALID);
+
+  current.status = APPOINTMENT_STATUS.DONE;
+  saveAppointments(appointments);
+  return delay({ ok: true });
+}
+
 // ------------------------------------------------------------
 // Appointments history
 // ------------------------------------------------------------

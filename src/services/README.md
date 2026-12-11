@@ -46,6 +46,7 @@ Queue       { doctorId, date, currentNumber, lastTicket, waiting }
 | `rateAppointment`   | `appointmentId, rating (1-5)`   | `{ ok: true, rating }` or `{ ok: false, error: 'NOT_FOUND' \| 'INVALID' }`               |
 | `subscribe`         | `callback`                      | `unsubscribe()` — callback runs when data changes in **another tab**                     |
 | `resetDemoData`     | —                               | `{ ok: true }` — clears all data (demo only)                                             |
+| `finishCurrent` | `doctorId, date` | `{ ok: true }` or `{ ok: false, error: 'INVALID' }` (nobody in progress) |
 
 ## Behavior rules
 
