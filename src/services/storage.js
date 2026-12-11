@@ -8,6 +8,7 @@ const KEYS = {
   APPOINTMENTS: "mediqueue:appointments",
   QUEUES: "mediqueue:queues",
   RATINGS: "mediqueue:ratings",
+  STAFF_GUARD: "mediqueue:staffGuard",
 };
 
 function read(key, fallback) {
@@ -40,6 +41,29 @@ export const loadRatings = () => read(KEYS.RATINGS, {});
 export const saveRatings = (map) => write(KEYS.RATINGS, map);
 
 export const queueKey = (doctorId, date) => `${doctorId}_${date}`;
+
+// { failed: number, lockedUntil: timestamp in ms (0 = not locked) }
+export const loadStaffGuard = () =>
+  read(KEYS.STAFF_GUARD, { failed: 0, lockedUntil: 0 });
+export const saveStaffGuard = (guard) => write(KEYS.STAFF_GUARD, guard);
+
+// "Unlocked" lasts for this browser tab only (sessionStorage).
+const UNLOCK_KEY = "mediqueue:staffUnlocked";
+export function isStaffUnlocked() {
+  try {
+    return sessionStorage.getItem(UNLOCK_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+export function setStaffUnlocked(value) {
+  try {
+    if (value) sessionStorage.setItem(UNLOCK_KEY, "1");
+    else sessionStorage.removeItem(UNLOCK_KEY);
+  } catch {
+    // storage blocked: nothing to do
+  }
+}
 
 // Removes only MediQueue data (not other localStorage keys). Used by resetDemoData().
 export function clearAll() {
