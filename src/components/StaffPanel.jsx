@@ -5,6 +5,9 @@ export default function StaffPanel({
   onCallNext,
   calling = false,
   error = "",
+  onFinish,
+  finishing = false,
+  notice = "",
 }) {
   if (!doctor || !queue) {
     return (
@@ -26,19 +29,36 @@ export default function StaffPanel({
             </p>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-primary btn-lg px-4"
-            onClick={onCallNext}
-            disabled={calling}
-          >
-            {calling ? "Calling next..." : "Call Next Patient"}
-          </button>
+          <div className="d-flex gap-2 flex-wrap">
+            <button
+              type="button"
+              className="btn btn-primary btn-lg px-4"
+              onClick={onCallNext}
+              disabled={calling || finishing}
+            >
+              {calling ? "Calling next..." : "Call Next Patient"}
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-outline-primary btn-lg px-4"
+              onClick={onFinish}
+              disabled={calling || finishing}
+            >
+              {finishing ? "Finishing..." : "Finish Visit"}
+            </button>
+          </div>
         </div>
 
         {error && (
           <div className="alert alert-danger" role="alert">
             {error}
+          </div>
+        )}
+
+        {notice && (
+          <div className="alert alert-info py-2" role="status">
+            {notice}
           </div>
         )}
 
