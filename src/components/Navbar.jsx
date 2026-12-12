@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { userContext } from "../context/userContext";
+import icon from "../assets/mediqueue-icon.svg";
 
 const privateLinks = [
   { to: "/book", label: "Book" },
@@ -29,7 +30,14 @@ export default function Navbar() {
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-primary px-3">
-      <span className="navbar-brand fw-bold">MediQueue</span>
+      <Link
+        to="/"
+        className="navbar-brand d-flex align-items-center gap-2 fw-bold"
+        onClick={closeMenu}
+      >
+        <img src={icon} alt="" width="36" height="36" />
+        MediQueue
+      </Link>
 
       <button
         type="button"
