@@ -1,15 +1,3 @@
-// ============================================================
-// mockApi.js — services implementation on top of localStorage.
-//
-// Same function names/signatures that the real backend will have.
-// When the backend is ready: create httpApi.js with the same exports
-// and change one line in index.js. No component changes.
-//
-// Rules:
-//  - all functions are async (return Promises)
-//  - business errors are returned as { ok: false, error }, never thrown
-//  - dates 'YYYY-MM-DD', times 'HH:mm' (24h, local time)
-// ============================================================
 import { DOCTORS } from "./mockData";
 import { APPOINTMENT_STATUS, BOOKING_ERRORS } from "./models";
 import {
@@ -23,7 +11,6 @@ import {
   clearAll,
 } from "./storage";
 
-// Simulates network latency so loading states are visible.
 const delay = (value, ms = 200) =>
   new Promise((resolve) => setTimeout(() => resolve(value), ms));
 
@@ -35,7 +22,6 @@ const toMinutes = (time) => {
   return h * 60 + m;
 };
 
-// Returns a local Date at midnight, or null if the string is not a real date.
 function parseDate(date) {
   if (typeof date !== "string" || !DATE_RE.test(date)) return null;
   const [y, m, d] = date.split("-").map(Number);
@@ -45,7 +31,6 @@ function parseDate(date) {
   return valid ? dt : null;
 }
 
-// Slot must be on a working day, inside working hours, aligned to slotDuration.
 function isWithinSchedule(doctor, dateObj, time) {
   const { daysOfWeek, startTime, endTime } = doctor.businessHours;
   if (!daysOfWeek.includes(dateObj.getDay())) return false;
@@ -73,9 +58,6 @@ const emptyQueue = (doctorId, date) => ({
   lastTicket: 0,
 });
 
-// Counts 'booked' tickets still waiting. Cancelled tickets never inflate the number.
-// With ticketNumber: only tickets ahead of it (currentNumber < ticket < ticketNumber).
-// Without: every booked ticket after currentNumber.
 function countWaiting(appointments, queue, ticketNumber) {
   return appointments.filter(
     (a) =>
@@ -92,16 +74,6 @@ const newId = () =>
 
 const fail = (error) => delay({ ok: false, error });
 
-// ------------------------------------------------------------
-// Doctors
-// ------------------------------------------------------------
-
-/**
- * Doctors list, optionally filtered by specialty.
- * Ratings reflect user ratings saved via rateAppointment.
- * @param {string} [specialty]
- * @returns {Promise<import('./models').Doctor[]>}
- */
 export function getDoctors(specialty) {
   const ratings = loadRatings();
   const list = DOCTORS.filter(
@@ -110,16 +82,6 @@ export function getDoctors(specialty) {
   return delay(list);
 }
 
-// ------------------------------------------------------------
-// Booking
-// ------------------------------------------------------------
-
-/**
- * Book a slot. Checks (in order): INVALID, PAST, CONFLICT. Issues the ticket number.
- * @param {{doctorId:string, date:string, time:string}} params
- * @returns {Promise<{ok:true, appointment:import('./models').Appointment}
- *                 | {ok:false, error:'CONFLICT'|'PAST'|'INVALID'}>}
- */
 export function bookSlot({ doctorId, date, time } = {}) {
   const doctor = DOCTORS.find((d) => d.id === doctorId);
   const dateObj = parseDate(date);
@@ -149,7 +111,6 @@ export function bookSlot({ doctorId, date, time } = {}) {
   );
   if (taken) return fail(BOOKING_ERRORS.CONFLICT);
 
-  // Ticket numbers are per (doctor + date) and are never reused, even after cancel.
   const queues = loadQueues();
   const key = queueKey(doctorId, date);
   const queue = queues[key] ?? emptyQueue(doctorId, date);
@@ -172,12 +133,6 @@ export function bookSlot({ doctorId, date, time } = {}) {
   return delay({ ok: true, appointment });
 }
 
-/**
- * Booked time slots for a doctor on a date (Calendar). Cancelled slots are free again.
- * @param {string} doctorId
- * @param {string} date
- * @returns {Promise<string[]>} e.g. ['09:20', '09:40']
- */
 export function getBookedSlots(doctorId, date) {
   const times = loadAppointments()
     .filter(
@@ -191,20 +146,6 @@ export function getBookedSlots(doctorId, date) {
   return delay(times);
 }
 
-// ------------------------------------------------------------
-// Queue
-// ------------------------------------------------------------
-
-/**
- * Queue state for one doctor on one date.
- * `waiting` counts only 'booked' tickets: pass the patient's ticketNumber to get
- * the number of patients ahead of them; omit it to get everyone still waiting.
- * Estimated wait = waiting × doctor.slotDuration.
- * @param {string} doctorId
- * @param {string} date 'YYYY-MM-DD'
- * @param {number} [ticketNumber] the patient's ticket
- * @returns {Promise<import('./models').Queue>}
- */
 export function getQueue(doctorId, date, ticketNumber) {
   const queue =
     loadQueues()[queueKey(doctorId, date)] ?? emptyQueue(doctorId, date);
@@ -213,14 +154,6 @@ export function getQueue(doctorId, date, ticketNumber) {
   return delay({ ...queue, waiting });
 }
 
-/**
- * Call the next patient: finishes the current one (in-progress -> done),
- * moves to the next booked ticket (booked -> in-progress), skipping cancelled ones.
- * If nobody is waiting, currentNumber stays the same.
- * @param {string} doctorId
- * @param {string} date
- * @returns {Promise<import('./models').Queue>}
- */
 export function callNext(doctorId, date) {
   const queues = loadQueues();
   const key = queueKey(doctorId, date);
@@ -256,13 +189,6 @@ export function callNext(doctorId, date) {
   return delay({ ...queue, waiting: countWaiting(appointments, queue) });
 }
 
-/**
- * Finish the visit in progress (in-progress -> done) without calling the next patient.
- * Use it for the last patient of the day, who would otherwise stay "in progress" forever.
- * @param {string} doctorId
- * @param {string} date 'YYYY-MM-DD'
- * @returns {Promise<{ok:true} | {ok:false, error:'INVALID'}>} INVALID = nobody is in progress
- */
 export function finishCurrent(doctorId, date) {
   const queue =
     loadQueues()[queueKey(doctorId, date)] ?? emptyQueue(doctorId, date);
@@ -281,14 +207,6 @@ export function finishCurrent(doctorId, date) {
   return delay({ ok: true });
 }
 
-// ------------------------------------------------------------
-// Appointments history
-// ------------------------------------------------------------
-
-/**
- * All appointments (History page), sorted by date then time (oldest first).
- * @returns {Promise<import('./models').Appointment[]>}
- */
 export function getAppointments() {
   const list = loadAppointments().sort((a, b) =>
     `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`),
@@ -296,12 +214,6 @@ export function getAppointments() {
   return delay(list);
 }
 
-/**
- * Cancel an upcoming appointment (status -> cancelled, slot is free again).
- * Only 'booked' appointments can be cancelled.
- * @param {string} appointmentId
- * @returns {Promise<{ok:true} | {ok:false, error:'NOT_FOUND'|'INVALID'}>}
- */
 export function cancelAppointment(appointmentId) {
   const appointments = loadAppointments();
   const appointment = appointments.find((a) => a.id === appointmentId);
@@ -314,13 +226,6 @@ export function cancelAppointment(appointmentId) {
   return delay({ ok: true });
 }
 
-/**
- * Rate an appointment 1-5 and update the doctor's average rating.
- * Re-rating the same appointment replaces the old rating (count does not grow).
- * @param {string} appointmentId
- * @param {number} rating integer 1-5
- * @returns {Promise<{ok:true, rating:number} | {ok:false, error:'NOT_FOUND'|'INVALID'}>}
- */
 export function rateAppointment(appointmentId, rating) {
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return fail(BOOKING_ERRORS.INVALID);
@@ -341,7 +246,7 @@ export function rateAppointment(appointmentId, rating) {
   let total = current.rating * current.ratingCount;
   let count = current.ratingCount;
   if (appointment.rating != null) {
-    total -= appointment.rating; // replacing an old rating
+    total -= appointment.rating;
   } else {
     count += 1;
   }
@@ -354,14 +259,6 @@ export function rateAppointment(appointmentId, rating) {
   return delay({ ok: true, rating });
 }
 
-// ------------------------------------------------------------
-// Demo helpers (mock only — removed when the backend arrives)
-// ------------------------------------------------------------
-
-/**
- * Clears all MediQueue data (appointments, queues, ratings) so the demo can restart.
- * @returns {Promise<{ok:true}>}
- */
 export function resetDemoData() {
   clearAll();
   return delay({ ok: true });

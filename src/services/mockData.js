@@ -1,10 +1,3 @@
-// ============================================================
-// mockData.js — fake doctors used until the backend exists.
-// 7 doctors, different specialties, slot durations and working days.
-// photo: null → DoctorCard shows a default avatar.
-// ============================================================
-
-/** @type {import('./models').Doctor[]} */
 export const DOCTORS = [
   {
     id: "d1",
